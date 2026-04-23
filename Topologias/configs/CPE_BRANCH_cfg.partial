@@ -3,18 +3,72 @@ interface Loopback0
 !
 interface Ethernet0/1
  ip address 10.0.0.62 255.255.255.252
+ no shutdown
+ crypto map VPN
 !
 interface Ethernet0/2
  no ip address
- shutdown
+ no shutdown
+!
+interface Ethernet0/2.5
+ encapsulation dot1q 5
+ ip address 192.168.5.1 255.255.255.0
+
+!
+interface Ethernet0/2.10
+ encapsulation dot1q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface Ethernet1/0
+ no ip address
+ no shutdown
+!
+interface Ethernet1/0.15
+ encapsulation dot1q 15
+ ip address 192.168.15.1 255.255.255.0
+!
+interface Ethernet1/0.20
+ encapsulation dot1q 20
+ ip address 192.168.20.1 255.255.255.0
 !
 interface Ethernet0/3
- no ip address
- shutdown
+ ip address 200.0.0.6 255.255.255.252
+ no shutdown
 !
 ip forward-protocol nd
 !
+ip routing
 !
 ip http server
 ip http secure-server
-ip route 0.0.0.0 0.0.0.0 10.0.0.61
+!
+ip route 0.0.0.0 0.0.0.0 10.0.0.61 5
+!
+ip route 0.0.0.0 0.0.0.0 200.0.0.5 
+!
+ip route 10.0.0.2 255.255.255.255 200.0.0.5
+
+! VPN : 
+crypto isakmp policy 10
+ encryption aes 
+ hash sha
+ authentication pre-share
+ group 14
+ lifetime 86400
+
+crypto isakmp key cisco123 address 10.0.0.2
+!
+access-list 110 permit ip 192.168.0.0 0.0.255.255 100.64.0.0 0.0.255.255
+!
+crypto ipsec transform-set TS esp-aes esp-sha-hmac
+
+!
+crypto map VPN 10 ipsec-isakmp
+ set peer 10.0.0.2
+ set transform-set TS
+ match address 110
+!
+interface Ethernet0/3
+ crypto map VPN
+
+end
